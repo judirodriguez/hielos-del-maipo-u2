@@ -14,6 +14,23 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         //
     })
-    ->withExceptions(function (Exceptions $exceptions): void {
-        //
+    ->withExceptions(function (Exceptions $exceptions) {
+    $exceptions->render(function (\Illuminate\Validation\ValidationException $e, $request) {
+        if ($request->is('api/*')) {
+            return response()->json([
+                'ok' => false,
+                'error' => 'Datos inválidos.',
+                'detalles' => $e->errors(),
+            ], 422);
+        }
+    });
+
+    $exceptions->render(function (\Illuminate\Database\Eloquent\ModelNotFoundException $e, $request) {
+        if ($request->is('api/*')) {
+            return response()->json([
+                'ok' => false,
+                'error' => 'Recurso no encontrado.',
+            ], 404);
+        }
+    });
     })->create();
